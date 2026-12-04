@@ -25,10 +25,12 @@ import { Value } from './pylontech/Value';
 import WorkerAbstract from './pylontech/WorkerAbstract';
 import WorkerNet from './pylontech/WorkerNet';
 import WorkerSerial from './pylontech/WorkerSerial';
+import { registerUsedResource } from './lib/usedResources';
 
 class Pylontech extends utils.Adapter {
   private _workTimer: ioBroker.Interval | undefined;
   private _fktInOrder: FktInOrder | undefined;
+  private _serialPortReported = false;
 
   /**
    * a new live
@@ -74,6 +76,16 @@ class Pylontech extends utils.Adapter {
     }, this.config.cycle * 60000);
   }
 
+  /**
+   * reports the serial port to js-controller 8, once it was opened
+   */
+  private _reportUsedSerialPort(): void {
+    if (this.config.connection == '1' && !this._serialPortReported) {
+      this._serialPortReported = true;
+      void registerUsedResource(this, 'serialPort', { port: this.config.device, baudRate: this.config.baudrate });
+    }
+  }
+
   private _debugData(data: Buffer): void {
     this.log.silly(data.toString());
   }
@@ -92,6 +104,7 @@ class Pylontech extends utils.Adapter {
         .open()
         .then(
           (() => {
+            this._reportUsedSerialPort();
             return worker.getData({
               info: this.config.info,
               sysinfo: this.config.sysinfo,

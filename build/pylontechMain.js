@@ -27,6 +27,7 @@ var import_FktInOrder = require("./pylontech/FktInOrder");
 var import_Value = require("./pylontech/Value");
 var import_WorkerNet = __toESM(require("./pylontech/WorkerNet"));
 var import_WorkerSerial = __toESM(require("./pylontech/WorkerSerial"));
+var import_usedResources = require("./lib/usedResources");
 class Pylontech extends utils.Adapter {
   /**
    * a new live
@@ -36,6 +37,7 @@ class Pylontech extends utils.Adapter {
       ...options,
       name: "pylontech"
     });
+    this._serialPortReported = false;
     this.on("ready", this.onReady.bind(this));
     this.on("stateChange", this.onStateChange.bind(this));
     this.on("message", this.onMessage.bind(this));
@@ -80,6 +82,15 @@ class Pylontech extends utils.Adapter {
         this._fktInOrder.addFunc(this._onTimer.bind(this));
     }, this.config.cycle * 6e4);
   }
+  /**
+   * reports the serial port to js-controller 8, once it was opened
+   */
+  _reportUsedSerialPort() {
+    if (this.config.connection == "1" && !this._serialPortReported) {
+      this._serialPortReported = true;
+      void (0, import_usedResources.registerUsedResource)(this, "serialPort", { port: this.config.device, baudRate: this.config.baudrate });
+    }
+  }
   _debugData(data) {
     this.log.silly(data.toString());
   }
@@ -91,6 +102,7 @@ class Pylontech extends utils.Adapter {
       const worker = this.config.connection == "1" ? new import_WorkerSerial.default(this.config.device, this.config.baudrate, this.config.model, false, this._debugData.bind(this)) : new import_WorkerNet.default(this.config.host, this.config.port, this.config.model, false, this._debugData.bind(this));
       worker.open().then(
         (() => {
+          this._reportUsedSerialPort();
           return worker.getData({
             info: this.config.info,
             sysinfo: this.config.sysinfo,

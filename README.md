@@ -532,6 +532,10 @@ If true without ack is written to set, the current time is sent to the Pylontech
   ### **WORK IN PROGRESS**
 -->
 
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) The used serial port is reported to js-controller 8, which warns when a serial port is used twice
+
 ### 0.0.10 (2024-03-01)
 
 - (PLCHome) Hex numbers are also recognized as such if text follows them.

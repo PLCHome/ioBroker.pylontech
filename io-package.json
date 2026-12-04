@@ -121,6 +121,7 @@
     "readme": "https://github.com/PLCHome/ioBroker.pylontech/blob/main/README.md",
     "loglevel": "info",
     "mode": "daemon",
+    "declareUsedResources": true,
     "type": "energy",
     "compact": true,
     "messagebox": true,
